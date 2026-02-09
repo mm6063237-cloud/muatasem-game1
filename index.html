@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي معتصم | سين جيم</title>
+    <style>
+        :root {
+            --bg: #050a14;
+            --panel: #101828;
+            --gold: #ffcc00;
+            --blue: #0084ff;
+            --red: #ff3b30;
+            --gray: #8e8e93;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 { color: var(--gold); margin-bottom: 30px; font-size: 2.8rem; border-bottom: 2px solid var(--gold); display: inline-block; padding-bottom: 10px; }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        .team {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 15px;
+            min-width: 180px;
+            border: 2px solid #333;
+        }
+        .team.b { border-color: var(--blue); box-shadow: 0 0 15px rgba(0,132,255,0.3); }
+        .team.r { border-color: var(--red); box-shadow: 0 0 15px rgba(255,59,48,0.3); }
+        .score { display: block; font-size: 3rem; font-weight: bold; margin-top: 10px; }
+
+        .jeopardy-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .category-title {
+            background: #222;
+            color: var(--gold);
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            border-radius: 10px;
+            border: 1px solid var(--gold);
+        }
+        .card {
+            background: linear-gradient(145deg, #0052a3, #007bff);
+            padding: 40px 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+        .card:hover { transform: scale(1.05); filter: brightness(1.2); }
+        .card.used { background: #1a1a1a; color: #444; border: 1px solid #333; cursor: not-allowed; box-shadow: none; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            color: #1a1a2e;
+            padding: 40px;
+            border-radius: 25px;
+            width: 85%;
+            max-width: 650px;
+            text-align: center;
+        }
+        .q-text { font-size: 2.2rem; margin-bottom: 25px; color: #050a14; line-height: 1.4; }
+        .a-text { font-size: 1.8rem; color: #28a745; font-weight: bold; margin: 20px 0; display: none; background: #e9f7ef; padding: 15px; border-radius: 10px; }
+        
+        .btns-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+        button { padding: 15px; cursor: pointer; border: none; border-radius: 10px; font-weight: bold; font-size: 1.1rem; transition: 0.2s; }
+        button:active { transform: scale(0.98); }
+        .btn-ans { background: #6f42c1; color: white; grid-column: span 2; font-size: 1.3rem; }
+        .btn-b { background: var(--blue); color: white; }
+        .btn-r { background: var(--red); color: white; }
+        .btn-none { background: var(--gray); color: white; grid-column: span 2; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>🏆 تحدي معتصم 🏆</h1>
+
+    <div class="scoreboard">
+        <div class="team b">الفريق الأول<span id="score1" class="score">0</span></div>
+        <div class="team r">الفريق الثاني<span id="score2" class="score">0</span></div>
+    </div>
+
+    <div class="jeopardy-board">
+        <div class="category-title">ألغاز صعبة</div>
+        <div class="category-title">معلومات عامة</div>
+        <div class="category-title">منوعات</div>
+
+        <div class="card" onclick="showQ(0, this)">100</div>
+        <div class="card" onclick="showQ(1, this)">100</div>
+        <div class="card" onclick="showQ(2, this)">100</div>
+
+        <div class="card" onclick="showQ(3, this)">300</div>
+        <div class="card" onclick="showQ(4, this)">300</div>
+        <div class="card" onclick="showQ(5, this)">300</div>
+
+        <div class="card" onclick="showQ(6, this)">500</div>
+        <div class="card" onclick="showQ(7, this)">500</div>
+        <div class="card" onclick="showQ(8, this)">500</div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div id="q-points" style="font-size: 1.2rem; color: var(--blue); margin-bottom: 10px;"></div>
+            <div class="q-text" id="q-text"></div>
+            <div class="a-text" id="a-text"></div>
+            
+            <button class="btn-ans" id="btn-show" onclick="showAns()">كشف الإجابة</button>
+            
+            <div class="btns-row">
+                <button class="btn-b" onclick="add(1)">صح للفريق 1</button>
+                <button class="btn-r" onclick="add(2)">صح للفريق 2</button>
+                <button class="btn-none" onclick="add(0)">لا أحد عرف الجواب</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // 100
+            {q: "شيء له رأس ولا عين له، وشيء له عين ولا رأس له؟", a: "الدبوس والإبرة", p: 100},
+            {q: "ما هو أطول نهر في العالم؟", a: "نهر النيل", p: 100},
+            {q: "ما هو الشيء الذي يحمل طعامه فوق رأسه، فإذا مشى أكل منه وإذا سكن نزل عنه؟", a: "قلم الحبر", p: 100},
+            // 300
+            {q: "ابن أمك و ابن أبيك، وليس بأختك ولا بأخيك، فمن يكون؟", a: "أنت", p: 300},
+            {q: "ما هي لغة النمسا الرسمية؟", a: "الألمانية", p: 300},
+            {q: "ما هو الشيء الذي إذا غليته جمد؟", a: "البيض", p: 300},
+            // 500
+            {q: "عشرة وعشرتين، ومثلهم مرتين، وخمسة وثلاثة واثنين، كم المجموع؟", a: "100", p: 500},
+            {q: "ما هو الشيء الذي خلقه الله ثم سأل عنه؟", a: "عصا موسى", p: 500},
+            {q: "كلمة تتكون من 8 حروف ولكنها تجمع كل الحروف؟", a: "الأبجدية", p: 500}
+        ];
+
+        let s1 = 0, s2 = 0, currP = 0, currC = null;
+
+        function showQ(idx, element) {
+            if(element.classList.contains('used')) return;
+            currC = element;
+            currP = questions[idx].p;
+            document.getElementById('q-text').innerText = questions[idx].q;
+            document.getElementById('a-text').innerText = "الإجابة: " + questions[idx].a;
+            document.getElementById('q-points').innerText = "سؤال بقيمة " + currP + " نقطة";
+            document.getElementById('a-text').style.display = 'none';
+            document.getElementById('btn-show').style.display = 'block';
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function showAns() {
+            document.getElementById('a-text').style.display = 'block';
+            document.getElementById('btn-show').style.display = 'none';
+        }
+
+        function add(team) {
+            if(team === 1) { 
+                s1 += currP; 
+                document.getElementById('score1').innerText = s1; 
+            } else if(team === 2) { 
+                s2 += currP; 
+                document.getElementById('score2').innerText = s2; 
+            }
+            // إذا كان team === 0 (لا أحد) لا تضاف نقاط لأي فريق
+            finish();
+        }
+
+        function finish() {
+            currC.classList.add('used');
+            currC.innerText = "✘";
+            document.getElementById('modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
